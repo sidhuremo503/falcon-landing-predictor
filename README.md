@@ -2,7 +2,7 @@
 
 Estimates whether a Falcon 9 booster will land successfully.
 
-**Live app:** PASTE_YOUR_LINK_HERE
+**Live app:** YOUR_APP_LINK
 
 ## What it does
 - Collects 715 Falcon 9 launches (up to 19 December 2026) from Launch Library 2
