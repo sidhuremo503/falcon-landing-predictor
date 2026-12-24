@@ -4,12 +4,13 @@ import pandas as pd
 import streamlit as st
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from xgboost import XGBClassifier
 
 NUMBERS = ["year", "booster_flight_number", "reused"]
 WORDS = ["orbit", "landing_type", "pad"]
+CLASS_WEIGHT = 5.5  # Ratio of successes to failures in dataset
 
 
 @st.cache_data
@@ -33,8 +34,17 @@ def train_model(df: pd.DataFrame):
         ("numbers", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), NUMBERS),
         ("words", OneHotEncoder(handle_unknown="ignore"), WORDS),
     ])
-    # No class weighting here, so the percentages are not inflated towards failure
-    model = make_pipeline(prepare, LogisticRegression(max_iter=1000))
+    model = make_pipeline(
+        prepare,
+        XGBClassifier(
+            n_estimators=100,
+            max_depth=3,
+            scale_pos_weight=CLASS_WEIGHT,
+            random_state=42,
+            n_jobs=-1,
+            eval_metric="logloss",
+        )
+    )
     return model.fit(df[NUMBERS + WORDS], df["success"])
 
 
